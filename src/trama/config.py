@@ -14,6 +14,8 @@ from typing import Any
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from trama.paths import inside
+
 CONFIG = "trama.toml"
 FORMAT = 1
 
@@ -183,8 +185,9 @@ def load(root: Path) -> Config:
 
     Raises:
         ConfigError: root holds no trama.toml, or it breaks the format.
+        PathError: trama.toml is a symbolic link.
     """
-    path = root / CONFIG
+    path = inside(root, CONFIG)
     if not path.is_file():
         raise ConfigError(f"no {CONFIG} in {root}: check --root")
     return parse(path.read_text(encoding="utf-8"))

@@ -122,6 +122,7 @@ flowchart TD
     main --> cli
     cli --> config & git & validate & journal & dream & memory
     cli -. lazy import .-> snapshot & app
+    config --> paths
     git --> layout & config
     knowledge --> config & paths
     entries --> layout & config
@@ -138,15 +139,15 @@ flowchart TD
     records --> config & entries & layout & knowledge
     sqlite --> records
     search --> records & sqlite
-    index --> records & search & sqlite
-    recall --> index & records & search
+    index --> records & search & sqlite & paths
+    recall --> index & records & search & paths
     status --> config & paths
     tool --> index & records & search
     app --> errors & tool & index
     snapshot --> errors & index & records
 ```
 
-- **Direction:** `config`, `paths` and `journal/layout` are the base, and import nothing from `trama`; `journal/` → `config` (and `journal/check` → `git`); `knowledge` → `config` (only `DESCRIPTIONS`); `memory/` → `journal`, `knowledge`, `config`; `dream/` → `journal`, `knowledge`, `memory.status`, `config`; `validate` → `journal`, `dream.apply` (only `DREAMS`), `git`, `knowledge`; `cli` → everything.
+- **Direction:** `paths` and `journal/layout` are the base, and import nothing from `trama`; `config` imports only `paths`; `journal/` → `config` (and `journal/check` → `git`); `knowledge` → `config` (only `DESCRIPTIONS`); `memory/` → `journal`, `knowledge`, `config`; `dream/` → `journal`, `knowledge`, `memory.status`, `config`; `validate` → `journal`, `dream.apply` (only `DREAMS`), `git`, `knowledge`; `cli` → everything.
 - **`server/` depends only on `memory/` and its own `server/errors`**, and nothing in the core imports `server/`. The CLI imports it inside `index_publish` and `server`, so the core runs without the `server` extra (`mcp`, `fastmcp`, `py-key-value-aio`; `httpx`, `cryptography`, `starlette`, `pydantic`, `anyio` arrive through them).
 - **`git.py` and `journal/check.py` form a package cycle** (`git` → `journal.layout`, `journal.check` → `git`), with no module cycle: `journal/__init__.py` imports nothing.
 - **External services:** `git` (subprocess, in `git.py` and `dream/context.py`: `revision`), an OpenAI-compatible API (`dream/model.py`), GitHub (`server/app.py`), and the standard library's SQLite with FTS5.
@@ -253,5 +254,5 @@ Locally, `trama memory search` goes through `memory/recall.py`: `recall` uses th
 7. **External dependencies and the clock come in as parameters.** How to write that: see `CODESTYLE.md`, *Repository rules*, *Code*.
 8. **Publishing is atomic and serialized:** under `fcntl.flock` on `/data/.publish.lock`, staging with `rename`, switching the link with `os.replace`; the previous snapshot stays for queries in progress (`server/snapshot.py`: `publish`). A query that sees the snapshot switch fails with `RECALL_FAILURE` (`server/query_tool.py`).
 9. **Every recall SQLite opens in defensive mode** (`SQLITE_DBCONFIG_DEFENSIVE`, through `memory/sqlite.py`: `connect`) and the new index is verified (`integrity-check`, `quick_check`) before replacing the current one (`memory/index.py`: `_write_index`, `rebuild`).
-10. **A path from a memory repository never leaves its root.** The Journal, the KnowledgeDB, the context files, the dream prompt and the dream report are opened through `paths.py`: `inside`, which refuses an absolute path, `..` and a symbolic link (`PathError`). `trama.toml` (`config.py`: `load`) and the index under `.local/` (`memory/index.py`) do not go through it yet.
+10. **A path from a memory repository never leaves its root.** The Journal, the KnowledgeDB, the context files, the dream prompt and the dream report are opened through `paths.py`: `inside`, which refuses an absolute path, `..` and a symbolic link (`PathError`), and so are `trama.toml` (`config.py`: `load`) and the index under `.local/` (`memory/index.py`: `rebuild`, `current_index`). An index behind a link counts as missing, and recall reads the files.
 11. **Secrets only through an environment variable whose name comes from configuration** (`dream.api_key_env`, `TRAMA_MCP_*`): the general rule is in `CODESTYLE.md`, *Principles*, *Security*.

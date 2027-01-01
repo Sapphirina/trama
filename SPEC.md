@@ -146,6 +146,7 @@ Today, every note fits in one call. When a KnowledgeDB outgrows one, prepare wil
 
 - `day` is the day that was prepared. `operations` may be empty: the day is closed all the same.
 - Every operation has a `reason` and at least one source, which is the id of an entry of the Journal.
+- The report's structure belongs to the engine: the `summary` and each `reason` hold no HTML comment (`<!--`) and no line that starts with `##`, and a `reason` is one line.
 - `write_note` creates or replaces a whole note. `retire_note` removes it.
 - `number` and `after` refer to the entries of a bounded file **as they were in the context**. `after` is optional (the default is the end); `after: 0` places the entry first. An entry is changed by at most one operation.
 - After the operations, every bounded file must be within its limit.

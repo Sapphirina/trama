@@ -16,8 +16,10 @@ from trama.dream.context import DreamError, prepare
 from trama.dream.model import _post
 from trama.journal.add import NewEntry, add, read_journal
 from trama.knowledge import read_notes
+from trama.memory.index import DATABASE, current_index, rebuild
 from trama.memory.status import status
 from trama.paths import PathError, inside
+from trama_toml import configure
 
 USAGE_ERROR = 2
 DREAMED = date(2026, 12, 28)
@@ -179,3 +181,33 @@ def test_a_symlinked_journal_is_not_read(tmp_path: Path) -> None:
     (root / "memory/journal").symlink_to(outside, target_is_directory=True)
     with pytest.raises(PathError, match="symbolic link"):
         read_journal(root)
+
+
+def test_the_index_is_not_written_through_a_symlink(memory_root: Path, tmp_path: Path) -> None:
+    outside = tmp_path.parent / "outside-local"
+    outside.mkdir()
+    (memory_root / DATABASE.parent).symlink_to(outside, target_is_directory=True)
+    with pytest.raises(PathError, match="symbolic link"):
+        rebuild(memory_root)
+    configure(memory_root)
+    refused = CliRunner().invoke(main, ["--root", str(memory_root), "index", "build"])
+    assert refused.exit_code == 1
+    assert "symbolic link" in refused.stderr
+    assert not any(outside.iterdir())
+
+
+def test_an_index_behind_a_symlink_is_ignored(memory_root: Path, tmp_path: Path) -> None:
+    rebuild(memory_root)
+    outside = tmp_path.parent / "moved-local"
+    (memory_root / DATABASE.parent).rename(outside)
+    (memory_root / DATABASE.parent).symlink_to(outside, target_is_directory=True)
+    assert current_index(memory_root) is None
+
+
+def test_a_symlinked_trama_toml_is_not_read(root: Path, tmp_path: Path) -> None:
+    outside = tmp_path.parent / "elsewhere.toml"
+    outside.write_text((root / "trama.toml").read_text())
+    (root / "trama.toml").unlink()
+    (root / "trama.toml").symlink_to(outside)
+    with pytest.raises(PathError, match="symbolic link"):
+        load(root)
