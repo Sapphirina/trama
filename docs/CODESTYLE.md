@@ -81,9 +81,10 @@ Tests are a tool, not a goal. A test that earns its place stays.
   Redact in the logger; scan with `gitleaks` before committing and in CI; rotate a leaked secret, don't just delete it.
 - **Personal data (PI/PII) with extra care.** Keep only what is needed. Never in logs, errors, fixtures, or commit messages; masked in output; never shared with a third party the task doesn't need.
 - **Least privilege.** No permission wider than the task.
+
 # Python
 
-Python on top of *Principles*; this file wins where it is more specific. Follow the Zen of Python (`python -m this`); where it conflicts with the governing principles, they win.
+Python on top of *Principles*; this section wins where it is more specific. Follow the Zen of Python (`python -m this`); where it conflicts with the governing principles, they win.
 
 ## Toolchain
 
@@ -221,7 +222,7 @@ Only what the sections above don't already say. Sources: `CLAUDE.md` (*Conventio
 
 ## Errors and CLI output
 
-- **Domain errors subclass `ValueError`**, one base per package, with subclasses where callers tell them apart: `ConfigError`; `JournalError` (`journal/layout.py`), with `EntryError` and `CompactionError`; `GateError`; `DreamError` and `AnswerError`; `RecallError` (`memory/records.py`); `ServerError` (`server/errors.py`). `cli.py`: `_refusals` turns `ValueError` and `subprocess.CalledProcessError` into a `click.ClickException` (stderr, exit 1). A problem with the call itself is `click.UsageError` or `click.BadParameter` (exit 2). Source: `CLAUDE.md`, *Conventions*.
+- **Domain errors subclass `ValueError`**, one base per package, with subclasses where callers tell them apart: `ConfigError`; `PathError` (`paths.py`); `GitRefError` (`git.py`); `JournalError` (`journal/layout.py`), with `EntryError` and `CompactionError`; `GateError`; `DreamError` and `AnswerError`; `RecallError` (`memory/records.py`); `ServerError` (`server/errors.py`). `cli.py`: `_refusals` turns `ValueError` and `subprocess.CalledProcessError` into a `click.ClickException` (stderr, exit 1). A problem with the call itself is `click.UsageError` or `click.BadParameter` (exit 2). Source: `CLAUDE.md`, *Conventions*.
 - **Every command goes through `_refusals`,** the server's included, so a domain error never leaves as a traceback. A refusal a command can raise has a test through the CLI: exit code 1 and the message on stderr (`tests/server/test_app.py`, `tests/dream/test_run.py`).
 - **`AnswerError` carries every problem** (`problems: list[str]`), so a retry can fix them all at once; checks collect problems instead of stopping at the first.
 - **Machine output is JSON on one line** through `cli.py`: `_emit` (`ensure_ascii=False`); text only for `journal show`, and for `memory status` and `memory search` without `--json`.

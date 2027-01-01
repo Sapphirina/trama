@@ -18,6 +18,7 @@ The engine's terms and the name of each one in the code. The formal source is [`
 | `Config.bounded` | bounded file, bounded memory | `config.py` | `MEMORY.md` (2200) and `USER.md` (1375): short entries separated by `§`. |
 | `SEPARATOR` | `§` | `memory/status.py` | The line that separates the entries of a bounded file. |
 | `bounded_entries` | bounded-file entries | `memory/status.py` | The items of `MEMORY.md`/`USER.md`, numbered from 1. Not to be confused with a Journal entry. |
+| `inside` | inside the root | `paths.py` | A path under the memory repository's root: not absolute, no `..`, no symbolic link; otherwise `PathError`. |
 | `Level` | level (L1, L2, L3) | `memory/records.py` | In the code only `"L2"` and `"L3"`; L1 is the context files, which search does not read. |
 
 ## Journal (L3)
@@ -57,7 +58,7 @@ The engine's terms and the name of each one in the code. The formal source is [`
 | `pending` | pending day | `dream/context.py` | A day before today that still has loose files. |
 | `backlog_alarm` | backlog alarm | `config.py`: `DreamSettings` | How many pending days turn on the `alarm` of `trama dream pending`. |
 | `Round` | run, run context | `dream/context.py` | The JSON that `prepare` builds and `apply` checks. |
-| `prepare` | prepare | `dream/context.py` | Reads the checkout at a revision and builds a day's `Round`. |
+| `prepare` | prepare | `dream/context.py` | Reads the working tree of a checkout, names its `HEAD` as the revision and builds a day's `Round`. |
 | `round_day` | run day | `dream/context.py` | The requested day or the oldest pending one; never today. |
 | `read_round` | — | `dream/context.py` | Reads back the JSON that `trama dream prepare` printed and refuses another format, another shape or a `context` other than `CONTEXT`. |
 | `Model` | model | `dream/model.py` | The `Protocol` of whoever answers; `OpenAICompatible` is the real implementation. |
@@ -78,6 +79,7 @@ The engine's terms and the name of each one in the code. The formal source is [`
 | `check` | entry gate | `journal/check.py` | Accepts only one new entry. |
 | `check_dream` | dream gate | `validate.py` | Accepts only one dream run. |
 | `DreamRound` | accepted run | `validate.py` | Day and closed ids the gate accepted. Not `Round`. |
+| `GitRefError` | — | `git.py` | A `BASE` or `HEAD` given to the gate names no commit. |
 | `Repository` | — | `git.py` | `Protocol` for reading through git objects; `GitRepository` is the real one. |
 | `Change` | — | `git.py` | A path changed between two commits, with status and mode. |
 
