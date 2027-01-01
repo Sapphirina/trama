@@ -22,7 +22,7 @@ Everything the machine keeps lives in `/data`:
 /data/.publish.lock        the publish lock
 ```
 
-Publish hands the snapshots to the `trama` group with read-only permissions (`0750` on directories, `0640` on files). The image runs the server as a user in that group, which can therefore read the snapshots and write only to `/data/oauth`.
+Publish hands the snapshots to the `trama` group with read-only permissions (`0750` on directories, `0640` on files), so the host needs that group. Run the server as a user in it, which can then read the snapshots and write only to `/data/oauth`. This repository ships no image: building one is the memory repository's job.
 
 ## Publishing a snapshot
 
@@ -37,7 +37,7 @@ The caller is the memory repository's workflow, which uploads the package to `/t
 2. checks the package's SHA-256 and size (up to 64 MiB, compressed and extracted, and up to 10,000 paths);
 3. extracts only Markdown from `memory/knowledge/` and `memory/journal/`, with no absolute paths, `..`, links or special files;
 4. rebuilds the index and requires its revision to be the requested `revision`, with L2 and L3 records;
-5. switches `/data/active` with an atomic `rename`, under the lock;
+5. switches `/data/active` with an atomic `os.replace`, under the lock;
 6. deletes the old snapshots, except the new one and the one that was active, which a query may still be reading.
 
 It refuses a day earlier than the published one, and another commit for the same day. Publishing the same commit and revision again returns the current receipt and does nothing. A redone run (`--again`) of a day already published produces another commit, and is therefore refused: the next day's publish is what fixes it on the server.

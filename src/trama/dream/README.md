@@ -12,7 +12,7 @@ A loose file in `memory/journal/YYYY/MM/DD/` is an entry the dream has not read 
 
 ## A run
 
-1. **`prepare`** reads the checkout at a revision and builds the day's context as JSON:
+1. **`prepare`** reads the working tree of a checkout, names its `HEAD` as the revision and builds the day's context as JSON:
    - the loose entries, to learn from;
    - the already closed entries of the same day and the ones they correct (`fixes`), as context;
    - the context files, with the entries of the bounded ones numbered;
