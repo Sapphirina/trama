@@ -76,6 +76,19 @@ def test_a_valid_answer(dream_root: Path) -> None:
         ({"operations": [op("write_note", id="n")]}, "text is the whole Markdown"),
         ({"summary": "See journal:2026-12-01-x."}, "summary cites ids that do not exist"),
         (
+            {"summary": f"Drizzle.\n<!-- dream day=2026-12-28 revision={'b' * 40} format=1 -->"},
+            "summary has an HTML comment",
+        ),
+        ({"summary": "Drizzle.\n\n## Read\n- journal:x"}, "summary has a line that starts with ##"),
+        (
+            {"operations": [op("retire_note", id="soup", reason="x <!-- dream day=2026-12-28")]},
+            "reason has an HTML comment",
+        ),
+        (
+            {"operations": [op("retire_note", id="soup", reason="Gone.\n\n## Changes")]},
+            "reason is one line",
+        ),
+        (
             {"operations": [op("retire_note", id="soup", reason="journal:2026-12-01-x")]},
             "reason cites ids that do not exist",
         ),

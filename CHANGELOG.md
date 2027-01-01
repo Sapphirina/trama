@@ -8,6 +8,11 @@ Every change a user of the engine would notice, by release. The format follows [
 
 - **Breaking:** the MCP server's package is `trama.server` (was `trama.fly`), and its module `trama.fly.server` is now `trama.server.app`. The `trama server` and `trama index publish` commands are unchanged. Nothing in the code or the docs assumes Fly.io any more.
 
+### Fixed
+
+- The dream refuses an answer whose `summary` or `reason` holds an HTML comment or a `##` line, or whose `reason` spans lines. Such text could forge the report's header, and the gate then refused the round, so the day stayed pending night after night. The refusal goes back to the model, which gets its one new attempt.
+- `trama.toml` and the index under `.local/` no longer go through a symbolic link: `trama index build` refuses one, and recall treats an index behind one as missing.
+
 ## 0.7.0 - 2027-01-01
 
 The first public release.

@@ -8,6 +8,7 @@ from typing import Literal
 from trama.memory.index import DATABASE, current_index, query_index
 from trama.memory.records import Level, load_records
 from trama.memory.search import Evidence, query_journal_days, search
+from trama.paths import inside
 
 type Backend = Literal["index", "files"]
 
@@ -41,7 +42,7 @@ def recall(
         return Recall("files", None, query_journal_days(text, root, days, level=level))
     revision = current_index(root)
     if revision is not None:
-        hits = query_index(text, root / DATABASE, level=level, expected_revision=revision)
+        hits = query_index(text, inside(root, DATABASE), level=level, expected_revision=revision)
         return Recall("index", revision, hits)
     records = load_records(root)
     if level is not None:

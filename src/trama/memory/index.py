@@ -24,6 +24,7 @@ from trama.memory.search import (
     render_evidence,
 )
 from trama.memory.sqlite import TOKENIZER, connect
+from trama.paths import inside
 
 # 2: Journal records are identified by their stable entry id.
 INDEX_SCHEMA_VERSION = 2
@@ -111,11 +112,14 @@ def source_stamp(root: Path, *, content: bool = False) -> str:
 
 
 def current_index(root: Path) -> str | None:
-    """Return the revision of the persistent index if it matches the current sources."""
-    database = root.resolve() / DATABASE
-    if not database.is_file():
-        return None
+    """Return the revision of the persistent index if it matches the current sources.
+
+    An index behind a symbolic link is not the repository's, and counts as missing.
+    """
     try:
+        database = inside(root.resolve(), DATABASE)
+        if not database.is_file():
+            return None
         with connect(database.as_uri() + "?mode=ro", uri=True) as db:
             if db.execute("PRAGMA user_version").fetchone()[0] != INDEX_SCHEMA_VERSION:
                 return None
@@ -169,8 +173,8 @@ def rebuild(root: Path, *, expected_revision: str | None = None) -> RebuildResul
     counts = {
         level: sum(record.level == level for record in records.values()) for level in ("L2", "L3")
     }
-    database = root / DATABASE
-    database.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    inside(root, DATABASE.parent).mkdir(mode=0o700, parents=True, exist_ok=True)
+    database = inside(root, DATABASE)
     with TemporaryDirectory(prefix="fts5-", dir=database.parent) as temporary:
         candidate = Path(temporary) / database.name
         _write_index(candidate, records, stamp=stamp, revision=revision)

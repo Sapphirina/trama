@@ -95,6 +95,20 @@ def _int(value: Any) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
+def _report_marks(field: str, text: str) -> list[str]:
+    """What in a summary or a reason would pass for the report's own structure.
+
+    The engine writes the report's header as an HTML comment and its sections as ## headings,
+    and the gate counts the headers, so the model's text carries neither.
+    """
+    problems = []
+    if "<!--" in text:
+        problems.append(f"{field} has an HTML comment (<!--), which only the engine writes")
+    if any(line.lstrip().startswith("##") for line in text.splitlines()):
+        problems.append(f"{field} has a line that starts with ##, which only the engine writes")
+    return problems
+
+
 def _missing(text: str, journal_ids: set[str]) -> list[str]:
     """The ids that text cites as journal:<id> and that the Journal does not have."""
     return [cited for cited in citations(text) if cited not in journal_ids]
@@ -124,6 +138,7 @@ class _Check:
             return ""
         if missing := self.missing(summary):
             self.problems.append(f"summary cites ids that do not exist: {', '.join(missing)}")
+        self.problems.extend(_report_marks("summary", summary))
         return summary
 
     def operation(self, position: int, item: Any) -> Operation | None:
@@ -159,6 +174,12 @@ class _Check:
         if isinstance(reason, str) and (missing := self.missing(reason)):
             self.problems.append(
                 f"{where}: reason cites ids that do not exist: {', '.join(missing)}"
+            )
+        if isinstance(reason, str):
+            if "\n" in reason.strip() or "\r" in reason.strip():
+                self.problems.append(f"{where}: reason is one line, an item of the report")
+            self.problems.extend(
+                f"{where}: {problem}" for problem in _report_marks("reason", reason)
             )
         return Operation(kind, str(reason or "").strip(), tuple(sources))
 
