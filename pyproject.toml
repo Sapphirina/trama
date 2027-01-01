@@ -1,0 +1,67 @@
+[project]
+name = "trama"
+version = "0.7.0"
+description = "Long-term memory for an AI agent in a git repository, as Markdown."
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.14"
+dependencies = [
+    "click>=8.3.1",
+]
+
+[project.scripts]
+trama = "trama.cli:main"
+
+[project.optional-dependencies]
+# The MCP server (trama server); the memory itself needs only the standard library and click.
+server = [
+    "mcp==1.30.0",
+    "fastmcp==3.4.13",
+    "py-key-value-aio[filetree,wrappers-encryption]==0.4.6",
+]
+
+[dependency-groups]
+dev = [
+    "trama[server]",
+    "inline-snapshot>=0.37.1",
+    "pytest==9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+    "ty>=1.3.0",
+]
+
+[build-system]
+# Same version as the uv binary pinned in CI and in the server's container image.
+requires = ["uv_build==0.13.9"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "C90", "PLR09", "PLR2004", "FBT", "D"]
+# The class docstring says what __init__ takes.
+ignore = ["D107"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.pylint]
+max-args = 5
+
+[tool.ty.environment]
+root = ["src", "tests"]
+
+[tool.pytest.ini_options]
+pythonpath = ["tests"]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["trama"]
