@@ -17,7 +17,7 @@ uv run ruff format --check && uv run ruff check && uv run ty check
 uv run python -B -m pytest                 # the same command as CI
 ```
 
-The MCP server needs the `server` extra (`uv sync --extra server`, or `uv add 'trama[server]'` in a project that uses the engine), which the `dev` group already includes. `uv run python -m trama` is the same as `uv run trama`. Without it, the rest of `trama` works with click alone.
+The MCP server needs the `server` extra (`uv sync --extra server`), which the `dev` group already includes. `uv run python -m trama` is the same as `uv run trama`. Without it, the rest of `trama` works with click alone.
 
 ## Releases
 
@@ -36,4 +36,8 @@ git tag v0.7.0 && git push origin v0.7.0
 
 ## License
 
-trama is released under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) for the copyright notice. To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
+trama is released under the [Apache License 2.0](LICENSE). See [`NOTICE`](NOTICE) for the copyright notice.
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). To report a vulnerability, see [`SECURITY.md`](SECURITY.md). Changes are listed in [`CHANGELOG.md`](CHANGELOG.md).
