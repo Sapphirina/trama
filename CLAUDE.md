@@ -31,7 +31,7 @@ Python 3.14, always through `uv`. No `pip` or `python` outside it. CI (`.github/
 | `journal/` | Entry format (`entries`), paths (`layout`), `add`, entry gate (`check`), closing the day (`compaction`), queries. |
 | `dream/` | `context` (pending, prepare), `model` (OpenAI-compatible API), `answer` (parsing and rules), `apply`, `run`. |
 | `memory/` | Recall: L2/L3 records, search, SQLite FTS5 index, status of the bounded files. |
-| `fly/` | MCP server (`query_memory`), OAuth through GitHub and atomic snapshot publishing. Depends on the `server` extra. |
+| `server/` | MCP server (`query_memory`), OAuth through GitHub and atomic snapshot publishing. Depends on the `server` extra. |
 
 Tests mirror `src/` in `tests/`. The `root`, `memory_root` and `dream_root` fixtures are in `tests/conftest.py`.
 
@@ -42,7 +42,7 @@ Tests mirror `src/` in `tests/`. The `root`, `memory_root` and `dream_root` fixt
 3. **Only two kinds of write reach `main`:** an entry and a dream run. The gate runs with the code, the lock and the `trama.toml` of `BASE`, never of `HEAD`, and reads git objects only.
 4. **The model never writes files.** It answers with operations; the code validates and applies them. An answer that breaks a rule is refused whole.
 5. **Index and snapshot are derived.** No state lives in them; the dream's state is the Journal layout itself.
-6. **The core depends only on the standard library and `click`.** Whatever needs `mcp`/`fastmcp` stays in `fly/` and is imported lazily by the CLI.
+6. **The core depends only on the standard library and `click`.** Whatever needs `mcp`/`fastmcp` stays in `server/` and is imported lazily by the CLI.
 7. **Nothing agent-specific in the code.** Time zone, model and prompt come from `trama.toml`. The four context files and their limits belong to the format (`config.CONTEXT`), not to configuration. Names of routines, people or files of a particular memory repository never enter `src/` (test fixtures may use them).
 
 A change that an existing repository or model answer could break is a **new format**: bump `FORMAT` in `config.py` and give it a section in the SPEC.
@@ -59,7 +59,7 @@ A change that an existing repository or model answer could break is a **new form
 
 - Nothing straight to `main`: branch and PR. Use a git worktree of your own per task; other sessions use the main checkout at the same time.
 - **Release:** a `vX.Y.Z` tag publishes the wheel, sdist, locked requirements with hashes and `SHA256SUMS`. The tag must match `version` in `pyproject.toml`: bump the version in a PR and create the tag after the merge. Never move or delete a tag.
-- Changing `uv.lock` or the `uv_build` version changes what the consuming repository installs in CI and in the Fly image; say so in the PR.
+- Changing `uv.lock` or the `uv_build` version changes what the consuming repository installs in CI and in the server's image; say so in the PR.
 - The consuming repository only gets a new version when someone changes `.trama-version` there, by PR. When changing behavior the consumer uses (`trama validate`, `trama dream run`, `trama index publish`, the server's `TRAMA_MCP_*` variables), say in the PR what the consumer needs to adjust.
 - Secrets only through an environment variable whose **name** comes from configuration (`dream.api_key_env`, `TRAMA_MCP_*`). Never a key in the code, in `trama.toml` or in the tests.
 

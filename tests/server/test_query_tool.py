@@ -8,8 +8,8 @@ import pytest
 from fastmcp.exceptions import ToolError
 
 from memory_tree import JOURNAL_FILE, NOTE_FILE
-from trama.fly.query_tool import QueryResult, memory_search_tool
 from trama.memory.index import DATABASE, rebuild
+from trama.server.query_tool import QueryResult, memory_search_tool
 
 DAY = date(2026, 12, 5)
 

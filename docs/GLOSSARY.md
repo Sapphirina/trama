@@ -92,12 +92,12 @@ The engine's terms and the name of each one in the code. The formal source is [`
 | `TOKENIZER` | FTS5 tokenizer | `memory/sqlite.py` | `unicode61 remove_diacritics 2`: search ignores accents and case, the same in the files and in the index. |
 | `rebuild` | `trama index build` | `memory/index.py` | Rebuilds `.local/memory.sqlite` (`DATABASE`). |
 | `source_stamp` | index revision, stamp | `memory/index.py` | With `content=True`, the revision (content digest); without, the metadata stamp. |
-| `publish` | publishing the snapshot | `fly/snapshot.py` | `trama index publish`: checks the package, rebuilds the index and switches `/data/active`. |
-| `Package` | package | `fly/snapshot.py` | What `trama index publish` receives: archive, commit, day, revision and sha256. |
-| `Publication` | receipt | `fly/snapshot.py` | `publication.json`: commit, day, `index_revision`. |
-| `memory_search_tool` | `query_memory` | `fly/query_tool.py` | The read-only MCP tool. |
-| `GitHubOwner` | owner | `fly/server.py` | Only the `TRAMA_MCP_GITHUB_OWNER_ID` account may sign in. |
-| `ServerSettings` | `TRAMA_MCP_*` variables | `fly/server.py` | What the server reads from the environment, once, at startup (`read_settings`). |
+| `publish` | publishing the snapshot | `server/snapshot.py` | `trama index publish`: checks the package, rebuilds the index and switches `/data/active`. |
+| `Package` | package | `server/snapshot.py` | What `trama index publish` receives: archive, commit, day, revision and sha256. |
+| `Publication` | receipt | `server/snapshot.py` | `publication.json`: commit, day, `index_revision`. |
+| `memory_search_tool` | `query_memory` | `server/query_tool.py` | The read-only MCP tool. |
+| `GitHubOwner` | owner | `server/app.py` | Only the `TRAMA_MCP_GITHUB_OWNER_ID` account may sign in. |
+| `ServerSettings` | `TRAMA_MCP_*` variables | `server/app.py` | What the server reads from the environment, once, at startup (`read_settings`). |
 
 ## Prose and code
 

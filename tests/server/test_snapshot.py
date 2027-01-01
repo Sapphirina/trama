@@ -13,14 +13,14 @@ import pytest
 from fastmcp.exceptions import ToolError
 
 from memory_tree import write_memory_tree
-from trama.fly import snapshot
-from trama.fly.errors import ServerError
-from trama.fly.query_tool import QueryResult, memory_search_tool
-from trama.fly.snapshot import Package, Publication, publish
 from trama.journal.layout import JOURNAL
 from trama.knowledge import KNOWLEDGE
 from trama.memory.index import current_index, source_stamp
 from trama.memory.records import RecallError
+from trama.server import snapshot
+from trama.server.errors import ServerError
+from trama.server.query_tool import QueryResult, memory_search_tool
+from trama.server.snapshot import Package, Publication, publish
 
 COMMIT = "a" * 40
 DAY = date(2026, 12, 5)

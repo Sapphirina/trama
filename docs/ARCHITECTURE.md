@@ -1,6 +1,6 @@
 # Architecture
 
-trama is the **engine** of a long-term memory kept in a git repository: a Python package (`trama`) with a `click` CLI (`trama`) as its single entry point. It is not the agent: identity, content and the dream prompt live in the memory repository, which pins a version of the engine and runs it in its workflows (`trama validate`, `trama dream run`, `trama index publish`). The core uses only the standard library and `click`; the MCP server (`fly/`) comes from the `server` extra. The contract is [`SPEC.md`](../SPEC.md).
+trama is the **engine** of a long-term memory kept in a git repository: a Python package (`trama`) with a `click` CLI (`trama`) as its single entry point. It is not the agent: identity, content and the dream prompt live in the memory repository, which pins a version of the engine and runs it in its workflows (`trama validate`, `trama dream run`, `trama index publish`). The core uses only the standard library and `click`; the MCP server (`server/`) comes from the `server` extra. The contract is [`SPEC.md`](../SPEC.md).
 
 Where the engine fits:
 
@@ -23,7 +23,7 @@ flowchart LR
 
     rel["GitHub release<br/>wheel + hashed requirements + SHA256SUMS"]
     llm["OpenAI-compatible API<br/>(OpenRouter)"]
-    fly["Fly.io machine<br/>trama server + /data"]
+    host["Server host<br/>trama server + /data"]
     clients["ChatGPT · Claude Code · OpenCode"]
     sessions["Sessions and routines<br/>(write entries)"]
 
@@ -33,8 +33,8 @@ flowchart LR
     wf -- "trama validate / dream / index" --> cli
     cli -- "reads and writes" --> memory_repo
     cli -- "dream run" --> llm
-    wf -- "trama index publish" --> fly
-    clients -- "MCP query_memory<br/>GitHub OAuth" --> fly
+    wf -- "trama index publish" --> host
+    clients -- "MCP query_memory<br/>GitHub OAuth" --> host
     sessions -- "trama journal add / PR" --> jr
 ```
 
@@ -65,10 +65,10 @@ flowchart LR
 | `src/trama/memory/index.py` | The persistent `.local/memory.sqlite` index: `rebuild`, `query_index`, `current_index`, `source_stamp`. |
 | `src/trama/memory/recall.py` | `recall`: the index if it matches the files, otherwise the files; `level_of`. |
 | `src/trama/memory/status.py` | Size of the context files and entries of the bounded ones: `status`, `render`, `bounded_entries`, `bounded_text`, `missing_bounded`. |
-| `src/trama/fly/errors.py` | `ServerError`, the refusal of a snapshot or of a `TRAMA_MCP_*` variable. |
-| `src/trama/fly/snapshot.py` | `publish`, `publish_upload` (they receive a `Package`), `unpack`: atomic switch of the snapshot in `/data`. |
-| `src/trama/fly/query_tool.py` | The `query_memory` MCP tool (`memory_search_tool`, with an injectable `current`). |
-| `src/trama/fly/server.py` | `ServerSettings`, `read_settings`, `create_server`: FastMCP app, single-owner GitHub OAuth, `/healthz`, `/readyz`, `serve`. |
+| `src/trama/server/errors.py` | `ServerError`, the refusal of a snapshot or of a `TRAMA_MCP_*` variable. |
+| `src/trama/server/snapshot.py` | `publish`, `publish_upload` (they receive a `Package`), `unpack`: atomic switch of the snapshot in `/data`. |
+| `src/trama/server/query_tool.py` | The `query_memory` MCP tool (`memory_search_tool`, with an injectable `current`). |
+| `src/trama/server/app.py` | `ServerSettings`, `read_settings`, `create_server`: FastMCP app, single-owner GitHub OAuth, `/healthz`, `/readyz`, `serve`. |
 | `tests/` | Mirrors `src/`. `tests/conftest.py`: the `root`, `memory_root` and `dream_root` fixtures; `tests/trama_toml.py`: the tests' `trama.toml`; `tests/memory_tree.py` and `tests/dream_tree.py`: the minimal trees. |
 
 ## Dependencies
@@ -110,8 +110,8 @@ flowchart TD
         status["status"]
     end
 
-    subgraph fly["fly/ (server extra)"]
-        server["server"]
+    subgraph serverpkg["server/ (server extra)"]
+        app["app"]
         tool["query_tool"]
         snapshot["snapshot"]
         errors["errors"]
@@ -119,7 +119,7 @@ flowchart TD
 
     main --> cli
     cli --> config & git & validate & journal & dream & memory
-    cli -. lazy import .-> snapshot & server
+    cli -. lazy import .-> snapshot & app
     git --> layout & config
     knowledge --> config
     entries --> layout & config
@@ -140,14 +140,14 @@ flowchart TD
     recall --> index & records & search
     status --> config
     tool --> index & records & search
-    server --> errors & tool & index
+    app --> errors & tool & index
     snapshot --> errors & index & records
 ```
 
 - **Direction:** `config` and `journal/layout` are the base; `journal/` → `config` (and `journal/check` → `git`); `knowledge` → `config` (only `DESCRIPTIONS`); `memory/` → `journal`, `knowledge`, `config`; `dream/` → `journal`, `knowledge`, `memory.status`, `config`; `validate` → `journal`, `dream.apply` (only `DREAMS`), `git`, `knowledge`; `cli` → everything.
-- **`fly/` depends only on `memory/` and its own `fly/errors`**, and nothing in the core imports `fly/`. The CLI imports it inside `index_publish` and `server`, so the core runs without the `server` extra (`mcp`, `fastmcp`, `py-key-value-aio`; `httpx`, `cryptography`, `starlette`, `pydantic`, `anyio` arrive through them).
+- **`server/` depends only on `memory/` and its own `server/errors`**, and nothing in the core imports `server/`. The CLI imports it inside `index_publish` and `server`, so the core runs without the `server` extra (`mcp`, `fastmcp`, `py-key-value-aio`; `httpx`, `cryptography`, `starlette`, `pydantic`, `anyio` arrive through them).
 - **`git.py` and `journal/check.py` form a package cycle** (`git` → `journal.layout`, `journal.check` → `git`), with no module cycle: `journal/__init__.py` imports nothing.
-- **External services:** `git` (subprocess, in `git.py` and `dream/context.py`: `revision`), an OpenAI-compatible API (`dream/model.py`), GitHub (`fly/server.py`), and the standard library's SQLite with FTS5.
+- **External services:** `git` (subprocess, in `git.py` and `dream/context.py`: `revision`), an OpenAI-compatible API (`dream/model.py`), GitHub (`server/app.py`), and the standard library's SQLite with FTS5.
 
 ## Flows
 
@@ -160,7 +160,7 @@ flowchart TB
     K["KnowledgeDB<br/>memory/knowledge/*.md"]
     B["Bounded files<br/>MEMORY.md, USER.md"]
     R["Report<br/>memory/dream/YYYY-MM-DD.md"]
-    S["Published snapshot<br/>(Fly)"]
+    S["Published snapshot<br/>(server host)"]
 
     J -- "deterministic projection<br/>trama index build" --> I
     J -- "projection made by a model<br/>trama dream" --> K
@@ -224,7 +224,7 @@ Without an API key, an agent plays the `Model`: it reads `trama dream prepare`, 
 ```mermaid
 sequenceDiagram
     participant W as deploy workflow
-    participant F as trama index publish (Fly)
+    participant F as trama index publish (server host)
     participant D as /data/snapshots
     participant C as MCP client
     participant SV as trama server
@@ -245,10 +245,10 @@ Locally, `trama memory search` goes through `memory/recall.py`: `recall` uses th
 1. **Only two kinds of write reach `main`:** an entry and a dream run. The gate (`journal/check.py`: `check`, `validate.py`: `check_dream`) reads git objects only through the `Repository`, never the working tree, and uses the `trama.toml` of `BASE` (`cli.py`: `validate` reads `CONFIG` from `base`). The caller runs the engine and the lock of `BASE`, never of `HEAD`.
 2. **The model never writes files.** It answers with operations; `dream/answer.py` validates and `dream/apply.py` applies. `apply` computes everything first and writes at the end, so a refusal writes nothing.
 3. **Index and snapshot are derived.** No state lives in them; the dream's state is the Journal layout. The index has the content revision and the metadata stamp (`memory/index.py`: `source_stamp`); an index that does not match is ignored (`current_index` → `None`).
-4. **The core depends only on the standard library and `click`.** Whatever needs `mcp`/`fastmcp` stays in `fly/`, imported lazily by `cli.py`.
+4. **The core depends only on the standard library and `click`.** Whatever needs `mcp`/`fastmcp` stays in `server/`, imported lazily by `cli.py`.
 5. **Nothing agent-specific in `src/`.** Time zone, window, model and prompt come from `trama.toml`; paths, the four context files and their limits belong to the format (`config.py`: `CONTEXT`).
 6. **A change that breaks an existing repository or model answer is a new format:** bump `config.py`: `FORMAT` and give it a section in `SPEC.md`.
 7. **External dependencies and the clock come in as parameters.** How to write that: see `CODESTYLE.md`, *Repository rules*, *Code*.
-8. **Publishing is atomic and serialized:** under `fcntl.flock` on `/data/.publish.lock`, staging with `rename`, switching the link with `os.replace`; the previous snapshot stays for queries in progress (`fly/snapshot.py`: `publish`). A query that sees the snapshot switch fails with `RECALL_FAILURE` (`fly/query_tool.py`).
+8. **Publishing is atomic and serialized:** under `fcntl.flock` on `/data/.publish.lock`, staging with `rename`, switching the link with `os.replace`; the previous snapshot stays for queries in progress (`server/snapshot.py`: `publish`). A query that sees the snapshot switch fails with `RECALL_FAILURE` (`server/query_tool.py`).
 9. **Every recall SQLite opens in defensive mode** (`SQLITE_DBCONFIG_DEFENSIVE`, through `memory/sqlite.py`: `connect`) and the new index is verified (`integrity-check`, `quick_check`) before replacing the current one (`memory/index.py`: `_write_index`, `rebuild`).
 10. **Secrets only through an environment variable whose name comes from configuration** (`dream.api_key_env`, `TRAMA_MCP_*`): the general rule is in `CODESTYLE.md`, *Principles*, *Security*.

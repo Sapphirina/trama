@@ -66,7 +66,7 @@ The long-term memory of an AI agent, kept in a git repository as Markdown: **a l
 
 - **What:** the index and the L2/L3 files of one commit, active on the server's machine.
 - **Attributes that matter:** `commit`, `day`, `index_revision`.
-- **Where:** `src/trama/fly/snapshot.py`: `publish`, `publish_upload`, `Package`, `Publication`.
+- **Where:** `src/trama/server/snapshot.py`: `publish`, `publish_upload`, `Package`, `Publication`.
 
 ## Lifecycle
 
@@ -106,7 +106,7 @@ Proposed → `extract`/`parse` → refused (`AnswerError`, one new attempt with 
 
 ### A snapshot
 
-Package in `/tmp` → `unpack` (checksum, limits, only L2/L3 Markdown) → `rebuild` in staging → `rename` into `snapshots/` → `os.replace` of `/data/active` → the previous one stays, older ones are pruned (`fly/snapshot.py`: `publish`, `_prune`).
+Package in `/tmp` → `unpack` (checksum, limits, only L2/L3 Markdown) → `rebuild` in staging → `rename` into `snapshots/` → `os.replace` of `/data/active` → the previous one stays, older ones are pruned (`server/snapshot.py`: `publish`, `_prune`).
 
 ## Rules
 
@@ -121,7 +121,7 @@ Package in `/tmp` → `unpack` (checksum, limits, only L2/L3 Markdown) → `rebu
 9. **The dream changes only what is its own.** Notes, bounded files, the day file and the report; never `AGENTS.md`, `SOUL.md`, `trama.toml` or the engine (`validate.py`: `check_dream`).
 10. **`apply` only accepts a run with the shape of `prepare`, and only closes what the model read.** The run's JSON comes back through `read_round`, which refuses another format, another shape or a `context` that is not exactly `CONTEXT`, with its limits (`dream/context.py`: `read_round`). If an entry, a note or a bounded file changed since `prepare`, it refuses (`dream/apply.py`: `_same_as_prepared`).
 11. **The report only grows** and is written by the code, never by the model (`dream/apply.py`: `render_report`; `validate.py`: `check_dream`).
-12. **A snapshot never goes back.** `publish` refuses a day earlier than the published one and another commit for the same day (`fly/snapshot.py`: `_already_published`).
-13. **Only the owner signs in to the server.** The GitHub id is checked when the token is issued and on every call (`fly/server.py`: `GitHubOwner`, `GitHubOwnerOAuth`).
+12. **A snapshot never goes back.** `publish` refuses a day earlier than the published one and another commit for the same day (`server/snapshot.py`: `_already_published`).
+13. **Only the owner signs in to the server.** The GitHub id is checked when the token is issued and on every call (`server/app.py`: `GitHubOwner`, `GitHubOwnerOAuth`).
 14. **A description file is not part of the collection.** A `README.md` or `TEMPLATE.md` in `memory/journal/` or `memory/knowledge/` is neither an entry nor a note, and the dream, recall and the gate all ignore it the same way (`config.py`: `DESCRIPTIONS`, in `knowledge.py`: `read_notes`, `journal/add.py`: `read_journal`, `git.py`: `GitRepository.journal` and `memory/records.py`: `source_files`).
 15. **The files and the index answer the same.** The index is only a faster way to answer: the same search finds the same records both ways, ignoring accents and case. Both build FTS5 with the same tokenizer (`memory/sqlite.py`: `TOKENIZER`, in `memory/search.py`: `_rank` and `memory/index.py`: `_write_index`).

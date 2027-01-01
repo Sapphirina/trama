@@ -221,20 +221,20 @@ Only what the sections above don't already say. Sources: `CLAUDE.md` (*Conventio
 
 ## Errors and CLI output
 
-- **Domain errors subclass `ValueError`**, one base per package, with subclasses where callers tell them apart: `ConfigError`; `JournalError` (`journal/layout.py`), with `EntryError` and `CompactionError`; `GateError`; `DreamError` and `AnswerError`; `RecallError` (`memory/records.py`); `ServerError` (`fly/errors.py`). `cli.py`: `_refusals` turns `ValueError` and `subprocess.CalledProcessError` into a `click.ClickException` (stderr, exit 1). A problem with the call itself is `click.UsageError` or `click.BadParameter` (exit 2). Source: `CLAUDE.md`, *Conventions*.
-- **Every command goes through `_refusals`,** the Fly ones included, so a domain error never leaves as a traceback. A refusal a command can raise has a test through the CLI: exit code 1 and the message on stderr (`tests/fly/test_server.py`, `tests/dream/test_run.py`).
+- **Domain errors subclass `ValueError`**, one base per package, with subclasses where callers tell them apart: `ConfigError`; `JournalError` (`journal/layout.py`), with `EntryError` and `CompactionError`; `GateError`; `DreamError` and `AnswerError`; `RecallError` (`memory/records.py`); `ServerError` (`server/errors.py`). `cli.py`: `_refusals` turns `ValueError` and `subprocess.CalledProcessError` into a `click.ClickException` (stderr, exit 1). A problem with the call itself is `click.UsageError` or `click.BadParameter` (exit 2). Source: `CLAUDE.md`, *Conventions*.
+- **Every command goes through `_refusals`,** the server's included, so a domain error never leaves as a traceback. A refusal a command can raise has a test through the CLI: exit code 1 and the message on stderr (`tests/server/test_server.py`, `tests/dream/test_run.py`).
 - **`AnswerError` carries every problem** (`problems: list[str]`), so a retry can fix them all at once; checks collect problems instead of stopping at the first.
 - **Machine output is JSON on one line** through `cli.py`: `_emit` (`ensure_ascii=False`); text only for `journal show`, and for `memory status` and `memory search` without `--json`.
 
 ## Code
 
 - **Every dataclass is `@dataclass(frozen=True, slots=True)`**, including the ones that are not plain values (`Applied`, `Round`, `GitRepository`, `OpenAICompatible`). Source: `CLAUDE.md`, *Conventions*.
-- **The outside world behind a `Protocol` or an injected function:** `git.py`: `Repository` (fake in the gate tests), `dream/model.py`: `Model` and `OpenAICompatible.post`, `fly/server.py`: `create_server(…, transport)` (the HTTP to GitHub), `fly/query_tool.py`: `memory_search_tool(root, current=…)`. New external access follows the same shape.
-- **The environment is read at two edges only** (`cli.py`: `dream_run`; `fly/server.py`: `serve`) and comes in as `environ: Mapping[str, str]`: `OpenAICompatible.from_settings`, `read_settings` → `ServerSettings`. Tests pass a dict.
+- **The outside world behind a `Protocol` or an injected function:** `git.py`: `Repository` (fake in the gate tests), `dream/model.py`: `Model` and `OpenAICompatible.post`, `server/app.py`: `create_server(…, transport)` (the HTTP to GitHub), `server/query_tool.py`: `memory_search_tool(root, current=…)`. New external access follows the same shape.
+- **The environment is read at two edges only** (`cli.py`: `dream_run`; `server/app.py`: `serve`) and comes in as `environ: Mapping[str, str]`: `OpenAICompatible.from_settings`, `read_settings` → `ServerSettings`. Tests pass a dict.
 - **A round's JSON comes back only through `dream/context.py`: `read_round`,** which requires a key that the code later indexes (`"limit" in row`, not `row.get("limit")`) and checks `format` and the context files against `FORMAT` and `config.CONTEXT`, not only their types.
 - **The clock is a parameter** (`now: datetime`); the only `datetime.now` is in `cli.py`: `Settings.now_in`, and `--now` (hidden) fixes it for tests. Source: `CLAUDE.md`, *Conventions*.
 - **Fixed paths are module constants, relative to the memory root:** `JOURNAL`, `KNOWLEDGE`, `DREAMS`, `DATABASE` as `Path`; repository paths inside the code are POSIX strings (`memory/journal/…`), built from them with `.as_posix()`.
-- **A function-level import exists only in `cli.py`, for `fly/`,** with a comment saying why (the reason is `docs/ARCHITECTURE.md`, *Technical invariants* 4).
+- **A function-level import exists only in `cli.py`, for `server/`,** with a comment saying why (the reason is `docs/ARCHITECTURE.md`, *Technical invariants* 4).
 - **Python 3.14 syntax:** `type X = …`, PEP 695 generics (`_refusals[**P]`), `except A, B:` without parentheses (PEP 758).
 - **ruff also checks docstrings** (`D`, Google convention) in `src/`; `tests/` is out of it, and `D107` is off (the class docstring covers `__init__`).
 - **`ty check` with no warnings,** not just no new errors. Source: `CLAUDE.md`, *Conventions*; CI.
