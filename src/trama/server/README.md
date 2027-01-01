@@ -1,6 +1,6 @@
 # MCP server
 
-This package, `trama.fly`, serves memory recall to MCP clients (ChatGPT, OpenCode, Claude Code) from a machine without the repository: it only receives published snapshots. The contract is in [`SPEC.md`](../../../SPEC.md), section *The server*. It depends on the `server` extra (`trama[server]`); the rest of `trama` imports nothing from here.
+This package, `trama.server`, serves memory recall to MCP clients (ChatGPT, OpenCode, Claude Code) from a machine without the repository: it only receives published snapshots. The contract is in [`SPEC.md`](../../../SPEC.md), section *The server*. It depends on the `server` extra (`trama[server]`); the rest of `trama` imports nothing from here.
 
 - `server.py`: the FastMCP app, OAuth and the health routes.
 - `query_tool.py`: the `query_memory` tool.
@@ -31,7 +31,7 @@ $ trama index publish /tmp/trama-snapshot-<n>-<n>.tar.gz <commit> <YYYY-MM-DD> <
 {"commit": "…", "day": "…", "index_revision": "…"}
 ```
 
-The caller is the memory repository's workflow, which uploads the package to `/tmp` and runs the command through `flyctl ssh console`. Publish:
+The caller is the memory repository's workflow, which uploads the package to `/tmp` and runs the command through a remote shell on the host, such as SSH. Publish:
 
 1. accepts only a package in `/tmp` named `trama-snapshot-<n>-<n>.tar.gz`, and deletes it at the end, whether it succeeds or not;
 2. checks the package's SHA-256 and size (up to 64 MiB, compressed and extracted, and up to 10,000 paths);

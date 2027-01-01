@@ -29,7 +29,7 @@ These never break; a pull request that breaks one is not merged:
 3. Only a Journal entry or a dream run reaches the main branch of a memory repository, and the gate reads git objects only.
 4. The model never writes files: it answers with operations that the code validates and applies.
 5. The index and the snapshot are derived; no state lives in them.
-6. The core depends only on the standard library and `click`; what needs `mcp` or `fastmcp` stays in the MCP server's package.
+6. The core depends only on the standard library and `click`; what needs `mcp` or `fastmcp` stays in `trama.server`.
 7. Nothing specific to one agent or memory repository in `src/`.
 
 A change that an existing memory repository or model answer could break is a **new format**: bump `FORMAT` in `src/trama/config.py` and describe it in the SPEC.

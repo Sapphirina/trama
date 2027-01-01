@@ -20,9 +20,9 @@ from mcp.server.auth.provider import TokenError
 from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 
-from trama.fly.errors import ServerError
-from trama.fly.query_tool import QUERY_ANNOTATIONS, TOOL, memory_search_tool
 from trama.memory.index import current_index
+from trama.server.errors import ServerError
+from trama.server.query_tool import QUERY_ANNOTATIONS, TOOL, memory_search_tool
 
 VOLUME = Path("/data")
 CHATGPT_REDIRECT = "https://chatgpt.com/connector_platform_oauth_redirect"
@@ -220,7 +220,7 @@ def read_settings(environ: Mapping[str, str]) -> ServerSettings:
 def create_oauth(
     settings: ServerSettings, volume: Path, transport: httpx.AsyncBaseTransport | None = None
 ) -> OAuthProxy:
-    """The OAuth endpoints on the Fly app; transport reaches GitHub, for tests."""
+    """The OAuth endpoints of the server; transport reaches GitHub, for tests."""
     return GitHubOwnerOAuth(
         owner=GitHubOwner(settings.owner_id, transport),
         settings=settings,
@@ -257,7 +257,7 @@ def create_server(
 
 
 def serve(volume: Path = VOLUME) -> None:
-    """Run the server on the Fly machine, over streamable HTTP on port 8080."""
+    """Run the server over streamable HTTP on port 8080."""
     create_server(read_settings(os.environ), volume).run(
         transport="streamable-http",
         host="0.0.0.0",

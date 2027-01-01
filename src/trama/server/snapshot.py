@@ -14,9 +14,9 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from typing import TypedDict
 
-from trama.fly.errors import ServerError
 from trama.memory.index import DATABASE, current_index, rebuild
 from trama.memory.records import COLLECTIONS
+from trama.server.errors import ServerError
 
 COMMIT = re.compile(r"[a-f0-9]{40}")
 SHA256 = re.compile(r"[a-f0-9]{64}")

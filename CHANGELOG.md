@@ -4,6 +4,10 @@ Every change a user of the engine would notice, by release. The format follows [
 
 ## Unreleased
 
+### Changed
+
+- **Breaking:** the MCP server's package is `trama.server` (was `trama.fly`), and its module `trama.fly.server` is now `trama.server.app`. The `trama server` and `trama index publish` commands are unchanged. Nothing in the code or the docs assumes Fly.io any more.
+
 ## 0.7.0 - 2027-01-01
 
 The first public release.

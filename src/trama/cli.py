@@ -46,7 +46,7 @@ class Settings:
     """The repository root, its trama.toml and the current time, read when first used.
 
     A command that reads the memory repository needs its trama.toml, so that a wrong --root
-    is an error and never an empty memory. The commands that run on the Fly machine, which
+    is an error and never an empty memory. The commands that run on the server's host, which
     has no repository, never touch them.
     """
 
@@ -329,8 +329,8 @@ def index_build(settings: Settings) -> None:
 @click.argument("digest")
 @_refusals
 def index_publish(archive: Path, commit: str, day: date, revision: str, digest: str) -> None:
-    """On the Fly machine: index the memory package ARCHIVE and make it the active snapshot."""
-    from trama.fly.snapshot import Package, publish_upload
+    """On the server's host: index the memory package ARCHIVE and make it the active snapshot."""
+    from trama.server.snapshot import Package, publish_upload
 
     _emit(publish_upload(Package(archive, commit, day, revision, digest)))
 
@@ -338,9 +338,9 @@ def index_publish(archive: Path, commit: str, day: date, revision: str, digest: 
 @main.command(name="server")
 @_refusals
 def server() -> None:
-    """On the Fly machine: serve the active snapshot over MCP, behind the GitHub login."""
+    """On the server's host: serve the active snapshot over MCP, behind the GitHub login."""
     # The server's dependencies are the server extra's (trama[server]).
-    from trama.fly.server import serve
+    from trama.server.app import serve
 
     serve()
 

@@ -5,7 +5,7 @@ trama keeps the long-term memory of an AI agent in a git repository, as Markdown
 - **Journal** (`trama journal`): the append-only log. See [`src/trama/journal/README.md`](src/trama/journal/README.md).
 - **Dream** (`trama dream`): the run that learns from the Journal. See [`src/trama/dream/README.md`](src/trama/dream/README.md).
 - **Gate** (`trama validate --expect entry|dream BASE HEAD`): checks every write to the main branch.
-- **Search and index** (`trama memory search`, `trama index`) and the **MCP server** (`trama server`). See [`src/trama/fly/README.md`](src/trama/fly/README.md).
+- **Search and index** (`trama memory search`, `trama index`) and the **MCP server** (`trama server`). See [`src/trama/server/README.md`](src/trama/server/README.md).
 
 ## Development
 

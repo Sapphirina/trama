@@ -17,16 +17,16 @@ from fastmcp import FastMCP
 from starlette.testclient import TestClient
 
 from trama.cli import main
-from trama.fly.errors import ServerError
-from trama.fly.server import (
+from trama.journal.layout import JOURNAL
+from trama.knowledge import KNOWLEDGE
+from trama.memory.index import DATABASE, rebuild
+from trama.server.app import (
     CHATGPT_REDIRECT,
     GITHUB_USER,
     create_server,
     read_settings,
 )
-from trama.journal.layout import JOURNAL
-from trama.knowledge import KNOWLEDGE
-from trama.memory.index import DATABASE, rebuild
+from trama.server.errors import ServerError
 
 BASE = "https://agent.example"
 RESOURCE = f"{BASE}/mcp"

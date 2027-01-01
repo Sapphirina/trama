@@ -156,7 +156,7 @@ def test_cli_search_needs_a_repository(tmp_path: Path) -> None:
 
 
 def test_cli_index_publish_runs_without_a_repository(tmp_path: Path) -> None:
-    """publish runs on the Fly machine, which has no trama.toml; it refuses a stray archive."""
+    """publish runs on the server's host, which has no trama.toml; it refuses a stray archive."""
     archive = tmp_path / "memory.tar.gz"
     archive.write_bytes(b"")
     digests = ["0" * 40, "2026-12-27", "0" * 64, "0" * 64]
