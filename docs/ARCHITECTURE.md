@@ -47,6 +47,7 @@ flowchart LR
 | `src/trama/config.py` | Reads `trama.toml` into `Config`, `Policy`, `DreamSettings`; fixes `CONFIG`, `FORMAT`, `CONTEXT`, `DESCRIPTIONS`, `REASONING_EFFORTS`. |
 | `src/trama/git.py` | `Repository` (`Protocol`) and `GitRepository`: reads commits through git objects only, for the gate. `Change`, `REGULAR`. |
 | `src/trama/knowledge.py` | `KNOWLEDGE`, `NOTE_ID`, `read_notes`. |
+| `src/trama/paths.py` | `inside`, `PathError`: a path under the root, refused when it is absolute, goes up with `..` or crosses a symbolic link. |
 | `src/trama/validate.py` | The gate for a dream run: `check_dream`, `DreamRound`, `GateError`. |
 | `src/trama/journal/layout.py` | Paths (`JOURNAL`, `ENTRY_NAME`), layouts (`JournalFile`) and splitting a file into entries (`journal_entries`), aware of code blocks; `JournalError`, the base of the Journal errors. |
 | `src/trama/journal/entries.py` | Title, header, id, slug, citations; `entries` (every entry with its id) and `check_new` (new-entry rules). |

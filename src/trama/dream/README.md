@@ -46,5 +46,5 @@ $ trama dream run --day 2026-12-28 --again     # dream again a day already close
 
 ## The gate and the workflow
 
-- **The gate** is `trama validate --expect dream BASE HEAD` (in `trama/validate.py`): it checks the run's commit against the `trama.toml` of `BASE`, running the trama and the lock of `BASE`, never those of the run.
+- **The gate** is `trama validate --expect dream BASE HEAD` (in `src/trama/validate.py`): it checks the run's commit against the `trama.toml` of `BASE`, running the trama and the lock of `BASE`, never those of the run.
 - **The dream prompt and the workflow** that runs the dream, checks it and pushes live in the memory repository. For example, a prompt file and a workflow under `.github/workflows/`.
