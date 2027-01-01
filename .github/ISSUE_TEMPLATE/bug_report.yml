@@ -1,0 +1,32 @@
+name: Bug report
+description: trama does something other than what SPEC.md says.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release tag you installed, such as v0.7.0.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you did
+      description: The commands, and a minimal memory repository or `trama.toml` that reproduces it if you can. Leave out keys, tokens and anything private from your memory.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Point to the section of SPEC.md if you can.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: The output or the error message.
+    validations:
+      required: true
