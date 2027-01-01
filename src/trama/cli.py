@@ -1,7 +1,8 @@
 """The `trama` command: reads the arguments and calls the package. No logic lives here.
 
-Output for machines is JSON on one line; `show` and `memory status` without --json are
-text for reading. Every refusal is a message on stderr and exit code 1.
+Output for machines is JSON on one line; `journal show`, and `memory status` and
+`memory search` without --json, are text for reading. Every refusal is a message on
+stderr and exit code 1.
 """
 
 import json
@@ -233,7 +234,7 @@ def memory() -> None:
 @click.pass_obj
 @_refusals
 def memory_status(settings: Settings, *, as_json: bool, check: bool) -> None:
-    """The size of the context files of trama.toml and the numbered entries of the bounded ones.
+    """The size of the context files and the numbered entries of the bounded ones.
 
     With --check, refuse a bounded file over its limit or with an empty entry.
     """

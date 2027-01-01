@@ -1,7 +1,9 @@
 """Paths under a memory repository's root that never leave it.
 
-Every file the engine reads or writes in a working tree goes through inside(), so a
-trama.toml value, a note id or a symbolic link cannot point outside the root.
+The Journal, the KnowledgeDB, the context files, the dream prompt and the dream report go
+through inside(), so a trama.toml value, a note id or a symbolic link cannot point them
+outside the root. Two paths do not go through it yet: trama.toml itself (config.load) and
+the index under .local/ (memory.index).
 """
 
 from pathlib import Path, PurePath, PurePosixPath

@@ -28,6 +28,7 @@ Python 3.14, always through `uv`. No `pip` or `python` outside it. CI (`.github/
 | `git.py` | `Repository`: reads commits through git objects only, for the gate. |
 | `validate.py` | The gate for a dream run (`--expect dream`). |
 | `knowledge.py` | KnowledgeDB notes. |
+| `paths.py` | `inside`: a path under the root that is not absolute, has no `..` and crosses no symbolic link. |
 | `journal/` | Entry format (`entries`), paths (`layout`), `add`, entry gate (`check`), closing the day (`compaction`), queries. |
 | `dream/` | `context` (pending, prepare), `model` (OpenAI-compatible API), `answer` (parsing and rules), `apply`, `run`. |
 | `memory/` | Recall: L2/L3 records, search, SQLite FTS5 index, status of the bounded files. |
@@ -50,7 +51,7 @@ A change that an existing repository or model answer could break is a **new form
 ## Conventions
 
 - **Language:** everything in this repository is in English: code, docstrings, comments, user-facing messages (errors, refusals), the `SPEC.md`, READMEs, commits and PRs.
-- **CLI output:** one-line JSON for machines; text only in `show` and `memory status`. A refusal goes to stderr with exit code 1 (2 for an error in the call itself). Domain errors are subclasses of `ValueError`, which the CLI turns into a message.
+- **CLI output:** one-line JSON for machines; text only in `journal show`, and in `memory status` and `memory search` without `--json`. A refusal goes to stderr with exit code 1 (2 for an error in the call itself). Domain errors are subclasses of `ValueError`, which the CLI turns into a message.
 - **Style:** `ruff` with a 100-character line, `ty` with no warnings. Dataclasses `frozen=True, slots=True`. External dependencies behind a `Protocol` (`Repository`, `Model`), so tests need no network or real git when that is not the subject.
 - **Tests:** every behavior in the SPEC has a test. A fixed bug gets a test that failed before. The clock comes in as a parameter (in CLI tests, a `datetime` passed as click's `obj`), never a hidden `datetime.now()`; the command line cannot set it.
 - **Commits:** Conventional Commits in English, imperative, no final period (`feat(dream): …`, `fix: …`, `docs: …`).

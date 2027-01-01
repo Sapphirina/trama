@@ -2,7 +2,7 @@
 
 This package, `trama.server`, serves memory recall to MCP clients (ChatGPT, OpenCode, Claude Code) from a machine without the repository: it only receives published snapshots. The contract is in [`SPEC.md`](../../../SPEC.md), section *The server*. It depends on the `server` extra (`trama[server]`); the rest of `trama` imports nothing from here.
 
-- `server.py`: the FastMCP app, OAuth and the health routes.
+- `app.py`: the FastMCP app, OAuth and the health routes.
 - `query_tool.py`: the `query_memory` tool.
 - `snapshot.py`: `trama index publish`, which receives a package and switches the active snapshot.
 - `errors.py`: `ServerError`, the refusal of a snapshot or of a `TRAMA_MCP_*` variable.

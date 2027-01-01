@@ -7,7 +7,7 @@ trama keeps the long-term memory of an AI agent in a git repository, as plain Ma
 The memory is **one log and what is derived from it**.
 
 - **The Journal is the log.** It only grows. Each entry has an id that never changes. A correction is a new entry that points to the one it corrects.
-- **The index is a deterministic projection.** It is rebuilt from a commit and holds no state of its own.
+- **The index is a deterministic projection.** It is rebuilt from the files of a checkout and holds no state of its own.
 - **The dream is a projection made by a model.** It reads the entries not yet dreamed, learns from them (the KnowledgeDB and the bounded context files) and closes them into their day, in a single commit. Its only state is the layout of the Journal itself.
 - **Only two kinds of write reach the main branch:** *add an entry* and *a dream round*. A gate checks each one against the kind its caller expects, with the code and the lock file of the base, never of the change.
 
@@ -114,7 +114,7 @@ A note is `memory/knowledge/<id>.md`, where the id has up to 64 characters among
 
 ### A round
 
-1. **Prepare.** The engine reads the base at one revision and builds the context of the day:
+1. **Prepare.** The engine reads the working tree of a checkout of the base, names its `HEAD` as the round's revision, and builds the context of the day. The engine does not check that the tree is clean: an uncommitted change is read as if it were in `HEAD`, and the gate judges the commit that results. The context holds:
    - the entry files of the day, which are the entries to learn from;
    - the entries already in the day file, as context only;
    - the entries that the day's entries correct (`fixes`);
@@ -174,7 +174,7 @@ A day dreamed again (`--again`, or a late entry) adds a new section to the end o
 
 Recall searches two kinds of record: each KnowledgeDB note, whose id is its file name, and each Journal entry, whose id is its entry id, whichever file holds it. A passage found by recall is cited the same way the notes cite: `journal:<id>` for an entry.
 
-`trama memory search "text" [-l2] [-l3] [--day YYYY-MM-DD]` returns at most four passages, each with its id, level, path and inclusive line range, and the exact text of those lines. Without `-l2` or `-l3` it searches both levels; `--day` keeps the Journal entries of that day.
+`trama memory search "text" [-l2] [-l3] [--day YYYY-MM-DD ...]` returns at most four passages, each with its id, level, path and inclusive line range, and the exact text of those lines. Without `-l2` or `-l3` it searches both levels; `--day` keeps the Journal entries of that day, and may be repeated for up to four days, which share the four passages.
 
 ### The index
 
