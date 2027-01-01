@@ -81,9 +81,10 @@ Tests are a tool, not a goal. A test that earns its place stays.
   Redact in the logger; scan with `gitleaks` before committing and in CI; rotate a leaked secret, don't just delete it.
 - **Personal data (PI/PII) with extra care.** Keep only what is needed. Never in logs, errors, fixtures, or commit messages; masked in output; never shared with a third party the task doesn't need.
 - **Least privilege.** No permission wider than the task.
+
 # Python
 
-Python on top of *Principles*; this file wins where it is more specific. Follow the Zen of Python (`python -m this`); where it conflicts with the governing principles, they win.
+Python on top of *Principles*; this section wins where it is more specific. Follow the Zen of Python (`python -m this`); where it conflicts with the governing principles, they win.
 
 ## Toolchain
 
