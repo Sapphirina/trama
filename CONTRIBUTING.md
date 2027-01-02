@@ -1,6 +1,6 @@
 # Contributing to trama
 
-Thanks for helping. This file says how a change gets in; [`CLAUDE.md`](CLAUDE.md) and [`docs/CODESTYLE.md`](docs/CODESTYLE.md) have the full rules, for people and coding agents alike.
+Thanks for helping. This file says how a change gets in; [`CLAUDE.md`](CLAUDE.md) has the full rules, for people and coding agents alike, and [the official docs](https://sapphirina.ai/docs/trama/) say how the engine is used.
 
 ## Before you start
 
@@ -38,7 +38,7 @@ A change that an existing memory repository or model answer could break is a **n
 
 - One topic per pull request, from a branch; nothing goes straight to `main`, which only takes squash merges with green checks.
 - Every behavior in the SPEC has a test; a fixed bug gets a test that failed before the fix. Tests need no network and no real git unless that is what they test.
-- Keep the docs in `docs/` and the READMEs under `src/trama/` up to date in the same pull request.
+- Keep the READMEs under `src/trama/` up to date in the same pull request. If users would notice the change, say in the pull request what [the official docs](https://sapphirina.ai/docs/trama/) need.
 - Add a line under **Unreleased** in [`CHANGELOG.md`](CHANGELOG.md) for anything a user of the engine would notice.
 - Everything is in English: code, messages, docs, commits and pull requests.
 - Commits and pull request titles follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), imperative, no final period: `feat(dream): …`, `fix: …`, `docs: …`.

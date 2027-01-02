@@ -3,7 +3,7 @@
 The engine of an AI agent's long-term memory, kept in a git repository as Markdown. This repository is **one part**, not the agent: no one's identity, personality or memory lives here. The agent that uses this engine lives in its memory repository and pins a version of this one in `.trama-version`.
 
 - [`SPEC.md`](SPEC.md): the contract between the engine and a memory repository. It is the source of truth.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, dependencies, flows and invariants.
+- [The official docs](https://sapphirina.ai/docs/trama/): how to install, configure and use the engine.
 - [`src/trama/journal/README.md`](src/trama/journal/README.md) and [`src/trama/dream/README.md`](src/trama/dream/README.md): the two subsystems in detail.
 
 Read `SPEC.md` before changing behavior. If a change contradicts the SPEC, either the SPEC changes in the same PR or the change is wrong.
@@ -66,9 +66,4 @@ A change that an existing repository or model answer could break is a **new form
 
 ## Docs
 
-- [`docs/GLOSSARY.md`](docs/GLOSSARY.md): the domain terms and their names in the code.
-- [`docs/DOMAIN.md`](docs/DOMAIN.md): models, lifecycle and domain rules.
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): modules, dependencies, flows and technical invariants.
-- [`docs/CODESTYLE.md`](docs/CODESTYLE.md): how code is written here; the rules beat habit.
-
-Keep them up to date in the same PR that changes what they describe.
+The official docs are at https://sapphirina.ai/docs/trama/, outside this repository. A change that users of the engine would notice needs them updated too: say so in the PR.
